@@ -50,6 +50,19 @@ dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);borde
 dialog::backdrop{background:rgba(0,0,0,.5)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:6px;width:max-content;max-width:90vw;z-index:20}
 #warn{color:var(--late);font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.dow{background:var(--bg);text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);padding:4px 0}
+.day{background:var(--card);min-height:96px;padding:3px;display:flex;flex-direction:column;gap:3px;min-width:0;cursor:pointer}
+.day.out{background:var(--bg)}
+.num{align-self:flex-start;border:0;background:none;padding:0 5px;font-size:12px;font-variant-numeric:tabular-nums;border-radius:10px}
+.today .num{background:var(--accent);color:var(--on);font-weight:700}
+.day.sel{box-shadow:inset 0 0 0 2px var(--accent)}
+.chip{display:block;width:100%;text-align:left;border:1px solid transparent;border-radius:4px;background:var(--tag);padding:2px 4px;font-size:11px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.chip.proj{background:transparent;border:1px dashed var(--mute)}
+.chip.late{background:var(--late);color:var(--card);font-weight:700}
+.chip.done{background:transparent;color:var(--ok);text-decoration:line-through}
+@media (max-width:560px){.day{min-height:48px}.day .chip{height:6px;padding:0;font-size:0;pointer-events:none}.day .chip.done{background:var(--ok)}.day .chip.proj{border-style:solid}}
+button.item{width:100%;text-align:left;font-weight:400}
 </style>
 <div class="wrap">
 <h1>Home Upkeep</h1>
@@ -168,6 +181,27 @@ function repeatText(r){
 function libRepeat(s){if(s[0]==="@"){const[m,d]=s.slice(1).split("-").map(Number);return{type:"annual",month:m,day:d}}
   return{type:"interval",n:parseInt(s,10),unit:s.endsWith("y")?"years":"months"}}
 
+/* future dates for a task. i=0 is the real next deadline; later ones are projections, which t.moves[i] can override */
+function occurrences(t,end){
+  const out=[];if(!t.due)return out;
+  let shown=t.due,base=t.due>today()?t.due:today();
+  for(let i=0;i<1100&&shown&&(shown<end||i===0);i++){
+    out.push({t,i,date:shown,moved:i>0&&!!t.moves?.[i]});
+    const auto=nextDue(t,base,base);
+    if(!auto)break;
+    shown=t.moves?.[i+1]||auto;
+    base=t.repeat.type==="annual"?auto:shown}
+  return out}
+/* close the current occurrence and move to the next one */
+function advance(t,done){
+  const auto=nextDue(t,t.due||done,done),m=t.moves||{};
+  t.due=auto&&m[1]&&m[1]>done?m[1]:auto;
+  t.moves={};for(const[k,v]of Object.entries(m))if(+k>1)t.moves[k-1]=v}
+function reopen(t,due,doneOn){
+  const m={};for(const[k,v]of Object.entries(t.moves||{}))m[+k+1]=v;
+  if(t.due&&t.due!==nextDue(t,due||doneOn,doneOn))m[1]=t.due;
+  t.moves=m;t.due=due}
+
 /* ---------- state ---------- */
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function fromLib(row,offset){const[id,c,title,rep,tip,url]=row,repeat=libRepeat(rep),t=today();
@@ -185,7 +219,8 @@ function clean(o){
     if(r.type==="interval")return{type:"interval",n:num(r.n,1,999,1),unit:["days","weeks","months","years"].includes(r.unit)?r.unit:"months"};
     return{type:"once"}};
   const tasks=o.tasks.filter(t=>t&&str(t.title)).map(t=>({id:str(t.id)||uid(),libId:str(t.libId),title:str(t.title,200),category:str(t.category,60)||"Other",
-    repeat:rep(t.repeat),tip:str(t.tip),url:str(t.url,500),due:isDate(t.due)?t.due:null}));
+    repeat:rep(t.repeat),tip:str(t.tip),url:str(t.url,500),due:isDate(t.due)?t.due:null,
+    moves:Object.fromEntries(Object.entries(t.moves||{}).filter(([k,v])=>/^[1-9]\d{0,3}$/.test(k)&&isDate(v)))}));
   const history=o.history.filter(h=>h&&isDate(h.doneOn)).map(h=>({id:str(h.id)||uid(),taskId:str(h.taskId),title:str(h.title,200),category:str(h.category,60),
     due:isDate(h.due)?h.due:null,doneOn:h.doneOn,notes:str(h.notes,5000),skipped:!!h.skipped}));
   const s=o.settings||{};
@@ -272,7 +307,7 @@ function finish(t,skipped){
     [[skipped?"Skip this one":"Mark done",()=>{
       if(!isDate(when.value)||when.value>today()){toast("Pick a date that is today or earlier");return false}
       state.history.push({id:uid(),taskId:t.id,title:t.title,category:t.category,due:t.due,doneOn:when.value,notes:notes.value.trim(),skipped});
-      t.due=nextDue(t,t.due||when.value,when.value);
+      advance(t,when.value);
       save();toast(t.due?"Saved. Next due "+nice(t.due):"Saved to history")},"pri"]])}
 function editTask(t){
   const isNew=!t;
@@ -293,8 +328,10 @@ function editTask(t){
       if(!title.value.trim()){toast("Give the task a name");return false}
       if(!isDate(due.value)){toast("Pick a deadline");return false}
       const d=parse(due.value);
+      const keepRule=r.type==="annual"&&type.value==="annual"&&due.value===t.due;
+      if(!keepRule&&(due.value!==t.due||type.value!==r.type||(type.value==="interval"&&(+n.value!==r.n||unit.value!==r.unit))))t.moves={};
       Object.assign(t,{title:title.value.trim(),category:cat.value,due:due.value,tip:tip.value.trim(),
-        repeat:type.value==="annual"?{type:"annual",month:d.getMonth()+1,day:d.getDate()}:type.value==="once"?{type:"once"}:{type:"interval",n:Math.min(999,Math.max(1,parseInt(n.value,10)||1)),unit:unit.value}});
+        repeat:keepRule?r:type.value==="annual"?{type:"annual",month:d.getMonth()+1,day:d.getDate()}:type.value==="once"?{type:"once"}:{type:"interval",n:Math.min(999,Math.max(1,parseInt(n.value,10)||1)),unit:unit.value}});
       if(isNew)state.tasks.push(t);
       save();toast("Task saved")},"pri"],
      ...(isNew?[]:[["Remove task",()=>{state.tasks=state.tasks.filter(x=>x!==t);save();toast("Task removed. Its history is kept.")},"danger"]])])}
@@ -306,11 +343,71 @@ function editEntry(h){
   openDialog(h.title,[field("Date",when),field("Notes",notes)],
     [["Save",()=>{if(!isDate(when.value)||when.value>today())return false;
         const moved=when.value!==h.doneOn;h.doneOn=when.value;h.notes=notes.value.trim();
-        if(moved&&latest)t.due=nextDue(t,h.due||h.doneOn,h.doneOn);save()},"pri"],
-     [latest?"Mark as not done":"Delete entry",()=>{state.history=state.history.filter(x=>x!==h);if(latest)t.due=h.due;save();toast(latest?"Back on your list":"Entry deleted")},"danger"]])}
+        if(moved&&latest){t.due=nextDue(t,h.due||h.doneOn,h.doneOn);t.moves={}}save()},"pri"],
+     [latest?"Mark as not done":"Delete entry",()=>{state.history=state.history.filter(x=>x!==h);if(latest)reopen(t,h.due,h.doneOn);save();toast(latest?"Back on your list":"Entry deleted")},"danger"]])}
+
+/* popup for one calendar item: all controls live here */
+function openItem(o){
+  const{t,i,date}=o,all=occurrences(t,add(date,11,"years"));
+  const when=el("input",{type:"date",id:"o-date",value:date});
+  const move=()=>{
+    const v=when.value;
+    if(!isDate(v)){toast("Pick a date");return false}
+    if(v===date)return;
+    if(i===0)t.due=v;
+    else{
+      const prev=all[i-1].date,next=all[i+1]?.date;
+      if(v<=prev||v<today()){toast("Pick a date after "+nice(prev>today()?prev:add(today(),-1,"days")));return false}
+      if(t.repeat.type==="annual"&&next&&v>=next){toast("Pick a date before "+nice(next));return false}
+      t.moves={...t.moves,[i]:v}}
+    calMonth=v.slice(0,7);calDay=v;save();toast("Moved to "+nice(v))};
+  const info=[el("div",{className:"meta"},t.category+" · "+repeatText(t.repeat)+(i?" · future repeat":date<today()?" · overdue, not done":" · not done")),
+    t.tip?el("div",{},t.tip):null,link(t.url),
+    field("Do it on",when),
+    i?el("div",{className:"meta"},"Moving this repeat leaves earlier ones as they are. Mark done is on the next deadline, "+nice(t.due)+"."):null];
+  openDialog(t.title,info.filter(Boolean),[
+    ["Save date",move,"pri"],
+    ...(i===0?[["Mark done",()=>{finish(t,false);return false}],["Skip",()=>{finish(t,true);return false}]]:[]),
+    ...(o.moved?[["Use suggested date",()=>{delete t.moves[i];save()}]]:[]),
+    ["Edit task",()=>{editTask(t);return false}],
+    ["Remove task",()=>{openDialog("Remove "+t.title+"?",[el("p",{},"All its future dates come off the calendar. History is kept.")],
+      [["Remove",()=>{state.tasks=state.tasks.filter(x=>x!==t);save();toast("Task removed")},"danger"]]);return false},"danger"]])}
+
+function calendar(){
+  const t0=today(),now=new Date();
+  const horizon=iso(new Date(now.getFullYear(),now.getMonth()+state.settings.months,1));
+  const tasks=state.tasks.filter(inCat),done=state.history.filter(h=>inCat(h)&&!h.skipped);
+  const min=[t0,...tasks.map(t=>t.due).filter(Boolean),...done.map(h=>h.doneOn)].sort()[0].slice(0,7);
+  const max=[add(horizon,-1,"days"),...tasks.map(t=>t.due).filter(Boolean)].sort().pop().slice(0,7);
+  calMonth=!calMonth?t0.slice(0,7):calMonth<min?min:calMonth>max?max:calMonth;
+  const first=parse(calMonth+"-01"),start=add(iso(first),-first.getDay(),"days");
+  const cells=Math.ceil((first.getDay()+new Date(first.getFullYear(),first.getMonth()+1,0).getDate())/7)*7;
+  const end=add(start,cells,"days"),by={};
+  const put=(d,x)=>{if(d>=start&&d<end)(by[d]=by[d]||[]).push(x)};
+  for(const t of tasks)for(const o of occurrences(t,end))put(o.date,{title:t.title,cls:o.date<t0?"late":o.i?"proj":"",note:o.date<t0?"Overdue":o.i?"Future repeat":"Next deadline",open:()=>openItem(o)});
+  for(const h of done)put(h.doneOn,{title:h.title,cls:"done",note:"Done",open:()=>editEntry(h)});
+  if(!calDay||calDay.slice(0,7)!==calMonth)calDay=t0.slice(0,7)===calMonth?t0:Object.keys(by).filter(d=>d.startsWith(calMonth)).sort()[0]||calMonth+"-01";
+  const go=n=>{calMonth=add(calMonth+"-01",n,"months").slice(0,7);render()};
+  const chip=x=>el("button",{type:"button",className:"chip "+x.cls,title:x.title+" ("+x.note+")",onclick:e=>{e.stopPropagation();x.open()}},x.title);
+  const grid=el("div",{className:"cal"},["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>el("div",{className:"dow"},d)));
+  for(let k=0;k<cells;k++){const d=add(start,k,"days"),items=by[d]||[];
+    grid.append(el("div",{className:"day"+(d.startsWith(calMonth)?"":" out")+(d===t0?" today":"")+(d===calDay?" sel":""),onclick:()=>{calDay=d;calMonth=d.slice(0,7);render()}},
+      el("button",{type:"button",className:"num","aria-label":nice(d)+", "+items.length+" items"},String(parse(d).getDate())),items.map(chip)))}
+  const overdue=tasks.filter(t=>t.due&&t.due<t0);
+  const sel=by[calDay]||[];
+  return[
+    el("div",{className:"row",style:"margin:12px 0"},btn("‹",()=>go(-1),"",{disabled:calMonth<=min,"aria-label":"Previous month"}),
+      el("h2",{style:"margin:0;min-width:9.5em;text-align:center"},first.toLocaleString("en-US",{month:"long"})+" "+first.getFullYear()),
+      btn("›",()=>go(1),"",{disabled:calMonth>=max,"aria-label":"Next month"}),btn("Today",()=>{calMonth=t0.slice(0,7);calDay=t0;render()})),
+    overdue.length?el("div",{className:"row",style:"margin-bottom:8px"},el("span",{className:"meta"},"Overdue:"),overdue.map(t=>btn(t.title,()=>openItem({t,i:0,date:t.due}),"danger"))):null,
+    grid,
+    el("p",{className:"meta"},"Solid: next deadline. Dashed: future repeat. Struck through: done. Click an item to change it."),
+    el("h2",{},nice(calDay)),
+    sel.length?el("ul",{className:"list"},sel.map(x=>el("li",{},el("button",{type:"button",className:"item",onclick:x.open},el("span",{className:"main"},x.title,el("span",{className:"meta",style:"display:block"},x.note)))))):el("p",{className:"meta"},"Nothing on this day.")]}
 
 /* ---------- views ---------- */
-let catFilter="", query="", picked=new Set();
+let catFilter="", query="", picked=new Set(), calMonth="", calDay="", aheadMode="calendar";
+try{if(localStorage.getItem(KEY+".ahead")==="list")aheadMode="list"}catch(e){}
 const VIEWS=[["todo","To do"],["ahead","Look ahead"],["history","History"],["library","Task library"],["data","Options & data"]];
 const current=()=>VIEWS.some(v=>v[0]===location.hash.slice(1))?location.hash.slice(1):"todo";
 const catSelect=()=>select("catFilter",[["","All categories"],...state.categories.map(c=>[c,c])],catFilter,e=>{catFilter=e.target.value;render()});
@@ -341,16 +438,19 @@ todo(){
   if(!open.some(inCat))out.push(el("p",{className:"empty",style:"margin-top:14px"},"No open tasks here. Add some from the task library."));
   return out},
 ahead(){
-  const t0=today(),now=new Date(),end=iso(new Date(now.getFullYear(),now.getMonth()+state.settings.months,1)),items=[];
-  for(const t of state.tasks.filter(t=>t.due&&inCat(t))){
-    let d=t.due<t0?t0:t.due,i=0;
-    while(d&&d<end&&i++<200){items.push({d,t,first:i===1});d=nextDue(t,d,d)}}
-  items.sort((a,b)=>a.d.localeCompare(b.d));
-  const by={};items.forEach(x=>(by[x.d.slice(0,7)]=by[x.d.slice(0,7)]||[]).push(x));
-  return[el("p",{className:"meta"},"Projected deadlines for the next "+state.settings.months+" months, assuming each task is done on its due date. Overdue tasks are shown today."),catSelect(),
+  const mode=(v,l)=>btn(l,()=>{aheadMode=v;try{localStorage.setItem(KEY+".ahead",v)}catch(e){}render()},aheadMode===v?"pri":"",{"aria-pressed":String(aheadMode===v)});
+  const head=el("div",{className:"row"},mode("calendar","Calendar"),mode("list","List"),catSelect());
+  if(aheadMode==="calendar")return[head,...calendar()];
+  const t0=today(),now=new Date(),end=iso(new Date(now.getFullYear(),now.getMonth()+state.settings.months,1));
+  const items=state.tasks.filter(inCat).flatMap(t=>occurrences(t,end)).filter(o=>o.date<end);
+  const shown=o=>o.date<t0?t0:o.date;
+  items.sort((a,b)=>shown(a).localeCompare(shown(b)));
+  const by={};items.forEach(o=>(by[shown(o).slice(0,7)]=by[shown(o).slice(0,7)]||[]).push(o));
+  return[head,el("p",{className:"meta"},"The next "+state.settings.months+" months. Click an item to change it."),
     ...Object.entries(by).map(([m,list])=>[el("h2",{},MONTHS[+m.slice(5)-1]+" "+m.slice(0,4)),
-      el("ul",{className:"list"},list.map(x=>el("li",{className:"item"},el("div",{className:"meta",style:"flex:0 0 52px;font-variant-numeric:tabular-nums"},MONTHS[+x.d.slice(5,7)-1]+" "+Number(x.d.slice(8))),
-        el("div",{className:"main"},x.t.title,el("div",{className:"meta"},x.t.category+(x.first?"":" · projected"))))))]).flat(),
+      el("ul",{className:"list"},list.map(o=>el("li",{},el("button",{type:"button",className:"item",onclick:()=>openItem(o)},
+        el("span",{className:"meta",style:"flex:0 0 52px;font-variant-numeric:tabular-nums"},MONTHS[+o.date.slice(5,7)-1]+" "+Number(o.date.slice(8))),
+        el("span",{className:"main"},o.t.title,el("span",{className:"meta",style:"display:block"},o.t.category+(o.date<t0?" · overdue":o.i?" · future repeat":"")))))))]).flat(),
     items.length?null:el("p",{className:"empty"},"Nothing scheduled in this window.")]},
 history(){
   const q=el("input",{type:"search",id:"q",placeholder:"Search tasks and notes",value:query,oninput:e=>{query=e.target.value;fill()}});
