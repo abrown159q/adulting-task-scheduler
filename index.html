@@ -1,0 +1,417 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>Home Upkeep</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: one column; tab bar; task rows led by a punched date tag, like a service tag */
+:root{--bg:#eef2f1;--card:#fff;--fg:#162624;--mute:#566966;--line:#cfdad8;--accent:#0b6e68;--on:#fff;--late:#b3261e;--soon:#8a5a00;--ok:#2c6e35;--tag:#e1ebe9;
+--disp:"Bricolage Grotesque",system-ui,sans-serif;--body:"Public Sans",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1716;--card:#172221;--fg:#e4eeec;--mute:#94a9a5;--line:#2b3b39;--accent:#52c3ba;--on:#06201e;--late:#ff8a80;--soon:#e8b85a;--ok:#85cd8d;--tag:#213230;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1716;--card:#172221;--fg:#e4eeec;--mute:#94a9a5;--line:#2b3b39;--accent:#52c3ba;--on:#06201e;--late:#ff8a80;--soon:#e8b85a;--ok:#85cd8d;--tag:#213230;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 60px}
+.wrap{max-width:780px;margin:0 auto}
+h1,h2,h3{font-family:var(--disp);line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:30px;font-weight:800}h2{font-size:19px;margin:26px 0 8px}h3{font-size:16px}
+.sub{color:var(--mute);margin:4px 0 14px}
+nav{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--line);margin-bottom:14px}
+nav a{padding:8px 12px;text-decoration:none;color:var(--mute);font-weight:700;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav a[aria-current]{color:var(--fg);border-color:var(--accent)}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:6px;padding:6px 12px;font-weight:500}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+button.danger{color:var(--late)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-width:100%;min-width:0}
+textarea{width:100%;min-height:70px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ul.list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.item{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;align-items:flex-start}
+.tag{flex:0 0 58px;background:var(--tag);border-radius:4px 4px 10px 10px;text-align:center;padding:3px 0 5px;font-variant-numeric:tabular-nums}
+.tag::before{content:"";display:block;width:7px;height:7px;border-radius:50%;background:var(--card);margin:1px auto 2px}
+.tag b{display:block;font:800 21px/1.1 var(--disp)}.tag small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.late .tag{background:var(--late);color:var(--card)}.late .tag small{color:var(--card)}
+.late .when{color:var(--late);font-weight:700}.soon .when{color:var(--soon);font-weight:700}
+.main{flex:1;min-width:0;overflow-wrap:anywhere}
+.meta{color:var(--mute);font-size:13px}
+.act{margin-top:8px}.act button{font-size:13px;padding:4px 10px}
+details summary{cursor:pointer;color:var(--mute);font-size:13px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin-bottom:8px}.stats b{font:800 24px var(--disp);margin-right:5px;font-variant-numeric:tabular-nums}
+.empty{border:1px dashed var(--line);border-radius:8px;padding:18px;color:var(--mute)}
+.lib label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);cursor:pointer}
+.lib input{margin-top:4px;accent-color:var(--accent)}
+.bar{position:sticky;bottom:env(safe-area-inset-bottom,0px);background:var(--bg);border-top:2px solid var(--line);padding:10px 0;margin-top:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+.panel p{margin:6px 0 10px}
+.fields{display:grid;gap:10px}.fields label{display:grid;gap:3px;font-weight:500;font-size:13px}
+dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:10px;width:min(460px,calc(100vw - 32px));padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:6px;width:max-content;max-width:90vw;z-index:20}
+#warn{color:var(--late);font-weight:700}
+</style>
+<div class="wrap">
+<h1>Home Upkeep</h1>
+<p class="sub">What needs doing, by when, and what you've already done.</p>
+<p id="warn" hidden></p>
+<nav id="nav"></nav>
+<main id="view"></main>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<script>
+"use strict";
+const KEY="homeUpkeep.v1";
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const CATS=["Heating & cooling","Plumbing & water","Safety","Appliances","Cleaning","Outside & yard","Vehicle","Money & records","Health","Pets","Digital"];
+const ACR="https://www.annualcreditreport.com";
+/* [id, category, title, repeat, tip, url]. repeat: "3m" = every 3 months, "@7-1" = yearly on July 1 */
+const LIB=[
+["ac-filter",0,"Change the AC / furnace air filter","3m","Check monthly in heavy-use seasons. Replace monthly with pets or allergies. Match the size printed on the old filter."],
+["ac-tune",0,"Schedule AC tune-up","@4-1","Book before the summer rush."],
+["heat-tune",0,"Schedule furnace / heat pump tune-up","@10-1","Book before the first cold snap."],
+["condensate",0,"Clear the AC condensate drain line","@5-1","A clogged line can leak into ceilings or floors."],
+["condenser",0,"Rinse the outdoor AC unit","@4-15","Turn off power first. Clear leaves and keep about 2 ft of space around it."],
+["vents",0,"Vacuum vents and return grilles","6m",""],
+["wh-flush",1,"Drain and flush the water heater tank","@7-1","Turn off power or set gas to pilot, close the cold inlet, open a hot tap, then drain through the bottom valve with a hose. The water is scalding. Refill completely before restoring power."],
+["wh-valve",1,"Test the water heater pressure relief valve","@7-1","Replace the valve if it keeps dripping afterward."],
+["leaks",1,"Check under sinks and around toilets for leaks","3m",""],
+["shutoff",1,"Test the main water shutoff valve","@1-10","Make sure everyone at home knows where it is."],
+["aerators",1,"Clean faucet aerators and showerheads","6m","Soak in vinegar to remove scale."],
+["water-filter",1,"Replace the water filter cartridge","6m","Follow the maker's interval."],
+["sump",1,"Test the sump pump","3m","Pour in a bucket of water and confirm it starts."],
+["septic",1,"Have the septic tank inspected / pumped","3y","Pumping is usually every 3 to 5 years."],
+["alarms",2,"Test smoke and CO alarms","1m","Hold the test button until it sounds."],
+["batteries",2,"Replace smoke and CO alarm batteries","@11-1","Skip if you have sealed 10-year units."],
+["alarm-replace",2,"Replace smoke alarms","10y","Check the date on the back. Set the next due date to 10 years after it. CO alarms often expire sooner."],
+["extinguisher",2,"Check fire extinguisher gauge","1m","Needle in the green, pin and seal intact."],
+["gfci",2,"Test GFCI outlets","3m","Press Test, then Reset."],
+["escape",2,"Review the fire escape plan","@10-8",""],
+["gokit",2,"Refresh the emergency kit","@6-1","Water, food, medicine, flashlight batteries."],
+["dryer-vent",3,"Clean the dryer vent duct","1y","The lint screen is not enough. Lint in the duct is a fire risk."],
+["coils",3,"Vacuum refrigerator coils","6m","Unplug first."],
+["fridge-filter",3,"Replace refrigerator water filter","6m",""],
+["dishwasher",3,"Clean the dishwasher filter","1m",""],
+["washer",3,"Run a washer cleaning cycle","1m","Leave the door open afterward."],
+["hoses",3,"Inspect washing machine hoses","6m","Replace bulging or cracked hoses."],
+["hood",3,"Degrease the range hood filter","3m",""],
+["disposal",4,"Clean the garbage disposal","1m",""],
+["bathroom",4,"Deep clean bathrooms","1m",""],
+["mattress",4,"Rotate and vacuum mattresses","6m",""],
+["windows",4,"Wash windows and screens","@4-20",""],
+["carpets",4,"Deep clean carpets and upholstery","1y",""],
+["grout",4,"Inspect and reseal caulk and grout","1y",""],
+["pantry",4,"Clear out expired pantry and fridge items","3m",""],
+["gutters-spring",5,"Clean gutters (spring)","@4-10",""],
+["gutters-fall",5,"Clean gutters (late fall)","@11-20","After most leaves are down."],
+["roof",5,"Inspect roof and flashing","@9-15","Look from the ground or hire a pro."],
+["hose-bibs",5,"Winterize outdoor faucets and hoses","@10-25","Adjust the date to your first freeze."],
+["pests",5,"Check foundation for pests and cracks","@3-15",""],
+["chimney",5,"Have chimney / fireplace inspected","@9-1",""],
+["garage",5,"Lubricate garage door and test auto-reverse","6m",""],
+["mower",5,"Service the lawn mower","@3-20",""],
+["oil",6,"Oil change","6m","Use your owner's manual mileage if it comes first."],
+["tires",6,"Check tire pressure","1m",""],
+["rotate",6,"Rotate tires","6m",""],
+["wipers",6,"Replace wiper blades","1y",""],
+["registration",6,"Renew vehicle registration","1y","Set the due date to your expiry date."],
+["cr-equifax",7,"Check your Equifax credit report","@1-15","Pull only Equifax. Look for accounts or inquiries you don't recognize.",ACR],
+["cr-experian",7,"Check your Experian credit report","@5-15","Pull only Experian. Look for accounts or inquiries you don't recognize.",ACR],
+["cr-transunion",7,"Check your TransUnion credit report","@9-15","Pull only TransUnion. Look for accounts or inquiries you don't recognize.",ACR],
+["taxes",7,"File taxes or an extension","@4-15","Confirm this year's deadline with the IRS."],
+["ssa",7,"Review your Social Security statement","@2-1","","https://www.ssa.gov/myaccount/"],
+["insurance",7,"Review home / renters and auto insurance","1y",""],
+["beneficiaries",7,"Review beneficiaries and will","@1-5",""],
+["subs",7,"Audit subscriptions and autopays","6m",""],
+["fsa",7,"Use up FSA funds","@12-1","Check your plan's actual deadline."],
+["inventory",7,"Update the home inventory photos","1y","Helps with insurance claims."],
+["dentist",8,"Dental cleaning","6m",""],
+["physical",8,"Annual physical","1y",""],
+["eyes",8,"Eye exam","1y",""],
+["flu",8,"Get a flu shot","@10-1",""],
+["meds",8,"Dispose of expired medicines","1y",""],
+["vet",9,"Annual vet visit and vaccines","1y",""],
+["flea",9,"Flea, tick and heartworm prevention","1m",""],
+["backup",10,"Back up computer and phone","1m","Include this app's JSON file."],
+["passwords",10,"Review passwords and two-factor sign-in","6m",""],
+["router",10,"Update router firmware","6m",""]
+];
+const STARTER=["ac-filter","wh-flush","cr-equifax","cr-experian","cr-transunion","alarms","dryer-vent"];
+
+/* ---------- dates (local calendar days as YYYY-MM-DD) ---------- */
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const today=()=>iso(new Date());
+const isDate=s=>typeof s==="string"&&/^\d{4}-\d\d-\d\d$/.test(s)&&iso(parse(s))===s;
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const clamp=(y,m,d)=>iso(new Date(y,m,Math.min(d,new Date(y,m+1,0).getDate())));
+function add(s,n,unit){const d=parse(s);
+  if(unit==="days"||unit==="weeks"){d.setDate(d.getDate()+n*(unit==="weeks"?7:1));return iso(d)}
+  return clamp(d.getFullYear(),d.getMonth()+n*(unit==="years"?12:1),d.getDate())}
+const onYear=(y,r)=>clamp(y,r.month-1,r.day);
+function nextAnnual(after,r){let y=parse(after).getFullYear();while(onYear(y,r)<=after)y++;return onYear(y,r)}
+/* next deadline once the occurrence due on `due` is finished on `done` */
+function nextDue(t,due,done){const r=t.repeat;
+  if(r.type==="once")return null;
+  if(r.type==="interval")return add(done,r.n,r.unit);
+  let n=nextAnnual(due>done?due:done,r);
+  if(diff(done,n)<90)n=nextAnnual(n,r);
+  return n}
+const nice=s=>{const d=parse(s);return MONTHS[d.getMonth()]+" "+d.getDate()+", "+d.getFullYear()};
+function repeatText(r){
+  if(r.type==="once")return"One time";
+  if(r.type==="annual")return"Every year on "+MONTHS[r.month-1]+" "+r.day;
+  return r.n===1?"Every "+r.unit.slice(0,-1):"Every "+r.n+" "+r.unit}
+function libRepeat(s){if(s[0]==="@"){const[m,d]=s.slice(1).split("-").map(Number);return{type:"annual",month:m,day:d}}
+  return{type:"interval",n:parseInt(s,10),unit:s.endsWith("y")?"years":"months"}}
+
+/* ---------- state ---------- */
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function fromLib(row,offset){const[id,c,title,rep,tip,url]=row,repeat=libRepeat(rep),t=today();
+  return{id:uid(),libId:id,title,category:CATS[c],repeat,tip:tip||"",url:url||"",
+    due:repeat.type==="annual"?nextAnnual(add(t,-1,"days"),repeat):add(t,7+(offset%21),"days")}}
+function fresh(){return{app:"home-upkeep",version:1,updated:new Date().toISOString(),
+  settings:{soonDays:14,months:12,lastBackup:null},categories:[...CATS],
+  tasks:STARTER.map((id,i)=>fromLib(LIB.find(r=>r[0]===id),i*2)),history:[]}}
+const str=(v,max=2000)=>typeof v==="string"?v.slice(0,max):"";
+function clean(o){
+  if(!o||o.app!=="home-upkeep"||!Array.isArray(o.tasks)||!Array.isArray(o.history))throw new Error("That isn't a Home Upkeep JSON file.");
+  const num=(v,lo,hi,def)=>Number.isInteger(v)&&v>=lo&&v<=hi?v:def;
+  const rep=r=>{r=r||{};
+    if(r.type==="annual")return{type:"annual",month:num(r.month,1,12,1),day:num(r.day,1,31,1)};
+    if(r.type==="interval")return{type:"interval",n:num(r.n,1,999,1),unit:["days","weeks","months","years"].includes(r.unit)?r.unit:"months"};
+    return{type:"once"}};
+  const tasks=o.tasks.filter(t=>t&&str(t.title)).map(t=>({id:str(t.id)||uid(),libId:str(t.libId),title:str(t.title,200),category:str(t.category,60)||"Other",
+    repeat:rep(t.repeat),tip:str(t.tip),url:str(t.url,500),due:isDate(t.due)?t.due:null}));
+  const history=o.history.filter(h=>h&&isDate(h.doneOn)).map(h=>({id:str(h.id)||uid(),taskId:str(h.taskId),title:str(h.title,200),category:str(h.category,60),
+    due:isDate(h.due)?h.due:null,doneOn:h.doneOn,notes:str(h.notes,5000),skipped:!!h.skipped}));
+  const s=o.settings||{};
+  const categories=[...new Set([...(Array.isArray(o.categories)?o.categories:CATS).map(c=>str(c,60)),...tasks.map(t=>t.category)].filter(Boolean))];
+  return{app:"home-upkeep",version:1,updated:str(o.updated),settings:{soonDays:num(s.soonDays,1,90,14),months:num(s.months,3,36,12),lastBackup:isDate(s.lastBackup)?s.lastBackup:null},categories,tasks,history}}
+
+let state, storageOK=true;
+function warn(m){const w=document.getElementById("warn");w.textContent=m;w.hidden=false}
+function load(){
+  let raw=null;
+  try{raw=localStorage.getItem(KEY)}catch(e){storageOK=false;warn("This browser is blocking storage, so changes will be lost when you close the page. Download the JSON file to keep them.")}
+  if(raw){try{return clean(JSON.parse(raw))}catch(e){
+    try{localStorage.setItem(KEY+".unreadable",raw)}catch(_){}
+    warn("Saved data couldn't be read. A copy was set aside and a new list started. Import your JSON file to restore.")}}
+  return fresh()}
+function persist(){
+  if(!storageOK)return;
+  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){warn("Couldn't save in this browser. Download the JSON file to keep your changes.")}}
+function save(){state.updated=new Date().toISOString();persist();writeLinked();render()}
+const json=()=>JSON.stringify(state,null,2);
+
+/* ---------- JSON file: download, import, auto-save ---------- */
+const standalone=window.self===window.top;
+const canLink=standalone&&"showSaveFilePicker" in window;
+let downloads=null, handle=null, linkState="none", queue=Promise.resolve();
+if(window.claude&&window.claude.use)window.claude.use("downloads").then(d=>{downloads=d;render()}).catch(()=>{});
+function idb(mode,fn){return new Promise((res,rej)=>{const o=indexedDB.open(KEY,1);
+  o.onupgradeneeded=()=>o.result.createObjectStore("h");o.onerror=()=>rej(o.error);
+  o.onsuccess=()=>{const tx=o.result.transaction("h",mode),r=fn(tx.objectStore("h"));tx.oncomplete=()=>{o.result.close();res(r.result)};tx.onerror=()=>rej(tx.error)}})}
+function writeLinked(){
+  if(!handle||linkState!=="on")return;
+  queue=queue.then(async()=>{const w=await handle.createWritable();await w.write(json());await w.close()})
+    .catch(()=>{linkState="paused";toast("Couldn't write the JSON file. Reconnect it on the Data tab.");render()})}
+async function setHandle(h){handle=h;linkState="on";try{await idb("readwrite",s=>s.put(h,"file"))}catch(e){}}
+const pickOpts={suggestedName:"home-upkeep.json",types:[{description:"JSON",accept:{"application/json":[".json"]}}]};
+async function linkNew(){try{await setHandle(await showSaveFilePicker(pickOpts));writeLinked();toast("Auto-save is on");render()}catch(e){if(e.name!=="AbortError")toast("Couldn't create that file")}}
+async function linkExisting(){try{const[h]=await showOpenFilePicker({types:pickOpts.types});
+  const data=clean(JSON.parse(await(await h.getFile()).text()));
+  if(await h.requestPermission({mode:"readwrite"})!=="granted")return;
+  state=data;await setHandle(h);persist();toast("Loaded the file. Auto-save is on");render()}
+  catch(e){if(e.name!=="AbortError")toast("Couldn't open that file as Home Upkeep data")}}
+async function reconnect(){if(await handle.requestPermission({mode:"readwrite"})==="granted"){linkState="on";writeLinked();render()}}
+async function unlink(){handle=null;linkState="none";try{await idb("readwrite",s=>s.delete("file"))}catch(e){}render()}
+async function download(){
+  const name="home-upkeep-"+today()+".json", prev=state.settings.lastBackup;
+  state.settings.lastBackup=today();
+  const data=json();
+  try{
+    if(downloads)await downloads.save({filename:name,data});
+    else if(standalone){const a=el("a",{href:URL.createObjectURL(new Blob([data],{type:"application/json"})),download:name});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+    else{state.settings.lastBackup=prev;toast("Downloads aren't available here. Use Copy JSON.");return}
+    save();
+  }catch(e){state.settings.lastBackup=prev;toast("Nothing was downloaded")}}
+async function copyJson(){try{await navigator.clipboard.writeText(json());toast("JSON copied")}
+  catch(e){openDialog("Copy this JSON",[el("textarea",{value:json(),rows:12,onfocus:ev=>ev.target.select()})],[])}}
+document.getElementById("importFile").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const data=clean(JSON.parse(await f.text()));
+    openDialog("Replace everything with this file?",[el("p",{},f.name+" has "+data.tasks.length+" tasks and "+data.history.length+" history entries. It replaces what's here now.")],
+      [["Replace",()=>{state=data;save();toast("Imported")},"pri"]])}
+  catch(err){toast(err.message.startsWith("That")?err.message:"That file isn't valid JSON.")}});
+
+/* ---------- DOM helpers ---------- */
+function el(tag,props={},...kids){const n=document.createElement(tag);
+  for(const[k,v]of Object.entries(props)){if(v===undefined||v===null||v===false)continue;
+    if(k.startsWith("on"))n.addEventListener(k.slice(2),v);else if(k in n&&k!=="list")n[k]=v;else n.setAttribute(k,v)}
+  n.append(...kids.flat().filter(k=>k!==null&&k!==undefined&&k!==false));return n}
+const btn=(label,fn,cls,extra={})=>el("button",{type:"button",className:cls||"",onclick:fn,...extra},label);
+const field=(label,input)=>el("label",{},label,input);
+const select=(id,opts,val,fn)=>{const s=el("select",{id,onchange:fn},opts.map(([v,l])=>el("option",{value:v},l)));s.value=val;return s};
+let toastTimer;
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,3500)}
+const dlg=document.getElementById("dlg");
+function openDialog(title,body,actions){
+  dlg.replaceChildren(el("h3",{},title),el("div",{className:"fields",style:"margin:12px 0"},body),
+    el("div",{className:"row"},actions.map(([l,fn,c])=>btn(l,()=>{if(fn()!==false)dlg.close()},c)),btn(actions.length?"Cancel":"Close",()=>dlg.close())));
+  if(!dlg.open)dlg.showModal()}
+
+/* ---------- actions ---------- */
+function finish(t,skipped){
+  const when=el("input",{type:"date",id:"f-done",value:today(),max:today()});
+  const notes=el("textarea",{id:"f-notes",placeholder:skipped?"Why skip it?":"Filter size, cost, who did it, what you noticed"});
+  openDialog((skipped?"Skip: ":"Done: ")+t.title,[field(skipped?"Skipped on":"Completed on",when),field("Notes",notes)],
+    [[skipped?"Skip this one":"Mark done",()=>{
+      if(!isDate(when.value)||when.value>today()){toast("Pick a date that is today or earlier");return false}
+      state.history.push({id:uid(),taskId:t.id,title:t.title,category:t.category,due:t.due,doneOn:when.value,notes:notes.value.trim(),skipped});
+      t.due=nextDue(t,t.due||when.value,when.value);
+      save();toast(t.due?"Saved. Next due "+nice(t.due):"Saved to history")},"pri"]])}
+function editTask(t){
+  const isNew=!t;
+  t=t||{id:uid(),libId:"",title:"",category:state.categories[0]||"Other",repeat:{type:"interval",n:3,unit:"months"},due:today(),tip:"",url:""};
+  const r=t.repeat;
+  const title=el("input",{id:"f-title",value:t.title,maxLength:200});
+  const cat=select("f-cat",state.categories.map(c=>[c,c]),t.category);
+  const due=el("input",{type:"date",id:"f-due",value:t.due||today()});
+  const n=el("input",{type:"number",id:"f-n",min:1,max:999,value:r.n||3});
+  const unit=select("f-unit",[["days","days"],["weeks","weeks"],["months","months"],["years","years"]],r.unit||"months");
+  const every=el("div",{className:"row"},"Every",n,unit);
+  const type=select("f-type",[["interval","After a set time since I last did it"],["annual","Same date every year"],["once","One time only"]],r.type,()=>every.hidden=type.value!=="interval");
+  every.hidden=r.type!=="interval";
+  const tip=el("textarea",{id:"f-tip",value:t.tip});
+  openDialog(isNew?"Add your own task":"Edit task",
+    [field("Task",title),field("Category",cat),field("Repeats",type),every,field("Next deadline (yearly tasks repeat on this month and day)",due),field("Instructions",tip)],
+    [["Save task",()=>{
+      if(!title.value.trim()){toast("Give the task a name");return false}
+      if(!isDate(due.value)){toast("Pick a deadline");return false}
+      const d=parse(due.value);
+      Object.assign(t,{title:title.value.trim(),category:cat.value,due:due.value,tip:tip.value.trim(),
+        repeat:type.value==="annual"?{type:"annual",month:d.getMonth()+1,day:d.getDate()}:type.value==="once"?{type:"once"}:{type:"interval",n:Math.min(999,Math.max(1,parseInt(n.value,10)||1)),unit:unit.value}});
+      if(isNew)state.tasks.push(t);
+      save();toast("Task saved")},"pri"],
+     ...(isNew?[]:[["Remove task",()=>{state.tasks=state.tasks.filter(x=>x!==t);save();toast("Task removed. Its history is kept.")},"danger"]])])}
+function editEntry(h){
+  const when=el("input",{type:"date",id:"h-done",value:h.doneOn,max:today()});
+  const notes=el("textarea",{id:"h-notes",value:h.notes});
+  const t=state.tasks.find(x=>x.id===h.taskId);
+  const latest=t&&state.history.filter(x=>x.taskId===h.taskId).pop()===h;
+  openDialog(h.title,[field("Date",when),field("Notes",notes)],
+    [["Save",()=>{if(!isDate(when.value)||when.value>today())return false;
+        const moved=when.value!==h.doneOn;h.doneOn=when.value;h.notes=notes.value.trim();
+        if(moved&&latest)t.due=nextDue(t,h.due||h.doneOn,h.doneOn);save()},"pri"],
+     [latest?"Mark as not done":"Delete entry",()=>{state.history=state.history.filter(x=>x!==h);if(latest)t.due=h.due;save();toast(latest?"Back on your list":"Entry deleted")},"danger"]])}
+
+/* ---------- views ---------- */
+let catFilter="", query="", picked=new Set();
+const VIEWS=[["todo","To do"],["ahead","Look ahead"],["history","History"],["library","Task library"],["data","Options & data"]];
+const current=()=>VIEWS.some(v=>v[0]===location.hash.slice(1))?location.hash.slice(1):"todo";
+const catSelect=()=>select("catFilter",[["","All categories"],...state.categories.map(c=>[c,c])],catFilter,e=>{catFilter=e.target.value;render()});
+const inCat=x=>!catFilter||x.category===catFilter;
+const tagEl=s=>{const d=parse(s);return el("div",{className:"tag","aria-hidden":"true"},el("small",{},MONTHS[d.getMonth()]),el("b",{},String(d.getDate())),el("small",{},String(d.getFullYear())))};
+const link=u=>/^https:\/\//.test(u)?el("a",{href:u,target:"_blank",rel:"noopener"},u.replace(/^https:\/\/(www\.)?/,"").replace(/\/$/,"")):null;
+
+function taskRow(t){
+  const d=diff(today(),t.due),cls=d<0?"late":d<=state.settings.soonDays?"soon":"";
+  const when=d<0?(-d)+(d===-1?" day":" days")+" overdue":d===0?"Due today":d===1?"Due tomorrow":d<=60?"Due in "+d+" days":"Due "+nice(t.due);
+  const last=state.history.filter(h=>h.taskId===t.id&&!h.skipped).map(h=>h.doneOn).sort().pop();
+  return el("li",{className:"item "+cls},tagEl(t.due),el("div",{className:"main"},
+    el("h3",{},t.title),
+    el("div",{className:"meta"},el("span",{className:"when"},when)," · not done · "+t.category+" · "+repeatText(t.repeat)+(last?" · last done "+nice(last):"")),
+    (t.tip||t.url)?el("details",{},el("summary",{},"How to"),el("div",{},t.tip),link(t.url)):null,
+    el("div",{className:"row act"},btn("Mark done",()=>finish(t,false),"pri"),btn("Skip",()=>finish(t,true)),btn("Edit",()=>editTask(t)))))}
+
+const views={
+todo(){
+  const open=state.tasks.filter(t=>t.due).sort((a,b)=>a.due.localeCompare(b.due)),t0=today(),soon=state.settings.soonDays;
+  const groups=[["Overdue",d=>d<0],["Due in the next "+soon+" days",d=>d>=0&&d<=soon],["Coming up (within 90 days)",d=>d>soon&&d<=90],["Later",d=>d>90&&d>soon]];
+  const month=t0.slice(0,7);
+  const out=[el("div",{className:"stats"},
+    [[open.filter(t=>t.due<t0).length,"overdue"],[open.filter(t=>{const d=diff(t0,t.due);return d>=0&&d<=soon}).length,"due soon"],[state.history.filter(h=>!h.skipped&&h.doneOn.startsWith(month)).length,"done this month"]].map(([n,l])=>el("span",{},el("b",{},String(n)),l))),
+    el("div",{className:"row"},catSelect(),btn("Add your own task",()=>editTask(null)),el("a",{href:"#library"},"Pick from the library"))];
+  for(const[name,test]of groups){const rows=open.filter(t=>inCat(t)&&test(diff(t0,t.due)));
+    if(rows.length)out.push(el("h2",{},name),el("ul",{className:"list"},rows.map(taskRow)))}
+  if(!open.some(inCat))out.push(el("p",{className:"empty",style:"margin-top:14px"},"No open tasks here. Add some from the task library."));
+  return out},
+ahead(){
+  const t0=today(),now=new Date(),end=iso(new Date(now.getFullYear(),now.getMonth()+state.settings.months,1)),items=[];
+  for(const t of state.tasks.filter(t=>t.due&&inCat(t))){
+    let d=t.due<t0?t0:t.due,i=0;
+    while(d&&d<end&&i++<200){items.push({d,t,first:i===1});d=nextDue(t,d,d)}}
+  items.sort((a,b)=>a.d.localeCompare(b.d));
+  const by={};items.forEach(x=>(by[x.d.slice(0,7)]=by[x.d.slice(0,7)]||[]).push(x));
+  return[el("p",{className:"meta"},"Projected deadlines for the next "+state.settings.months+" months, assuming each task is done on its due date. Overdue tasks are shown today."),catSelect(),
+    ...Object.entries(by).map(([m,list])=>[el("h2",{},MONTHS[+m.slice(5)-1]+" "+m.slice(0,4)),
+      el("ul",{className:"list"},list.map(x=>el("li",{className:"item"},el("div",{className:"meta",style:"flex:0 0 52px;font-variant-numeric:tabular-nums"},MONTHS[+x.d.slice(5,7)-1]+" "+Number(x.d.slice(8))),
+        el("div",{className:"main"},x.t.title,el("div",{className:"meta"},x.t.category+(x.first?"":" · projected"))))))]).flat(),
+    items.length?null:el("p",{className:"empty"},"Nothing scheduled in this window.")]},
+history(){
+  const q=el("input",{type:"search",id:"q",placeholder:"Search tasks and notes",value:query,oninput:e=>{query=e.target.value;fill()}});
+  const ul=el("ul",{className:"list",style:"margin-top:12px"});
+  function fill(){
+    const rows=state.history.filter(h=>inCat(h)&&(h.title+" "+h.notes).toLowerCase().includes(query.toLowerCase())).sort((a,b)=>b.doneOn.localeCompare(a.doneOn));
+    ul.replaceChildren(...(rows.length?rows.map(h=>el("li",{className:"item"},tagEl(h.doneOn),el("div",{className:"main"},el("h3",{},h.title),
+      el("div",{className:"meta"},(h.skipped?"Skipped":"Done")+" · "+h.category+(h.due?" · was due "+nice(h.due):"")),
+      h.notes?el("div",{style:"white-space:pre-wrap"},h.notes):null,el("div",{className:"act"},btn("Edit",()=>editEntry(h)))))):
+      [el("li",{className:"empty"},state.history.length?"No entries match.":"Nothing here yet. Tasks you mark done appear here with their date and notes.")]))}
+  fill();
+  return[el("div",{className:"row"},catSelect(),q),ul]},
+library(){
+  const have=new Set(state.tasks.map(t=>t.libId));
+  const addBtn=btn("",()=>{let i=0;for(const r of LIB)if(picked.has(r[0])){const t=fromLib(r,i++);if(!state.categories.includes(t.category))state.categories.push(t.category);state.tasks.push(t)}
+    const n=picked.size;picked.clear();save();toast("Added "+n+(n===1?" task":" tasks"))},"pri");
+  const sync=()=>{addBtn.textContent=picked.size?"Add "+picked.size+" selected":"Select tasks to add";addBtn.disabled=!picked.size};
+  sync();
+  return[el("p",{className:"meta"},"Tick what applies to your home. Intervals are common starting points; change any of them with Edit on the To do tab. Check your appliance manuals."),
+    ...CATS.map((c,ci)=>{const rows=LIB.filter(r=>r[1]===ci);
+      return el("section",{className:"lib"},el("h2",{},c),rows.map(r=>{const on=have.has(r[0]);
+        return el("label",{},el("input",{type:"checkbox",id:"lib-"+r[0],checked:on||picked.has(r[0]),disabled:on,onchange:e=>{e.target.checked?picked.add(r[0]):picked.delete(r[0]);sync()}}),
+          el("span",{className:"main"},r[2],el("span",{className:"meta",style:"display:block"},repeatText(libRepeat(r[3]))+(on?" · on your list":""))))}))}),
+    el("div",{className:"bar row"},addBtn,btn("Add your own task",()=>editTask(null)))]},
+data(){
+  const s=state.settings;
+  const numSel=(id,key,vals,suffix)=>select(id,vals.map(v=>[v,v+" "+suffix]),s[key],e=>{s[key]=Number(e.target.value);save()});
+  const newCat=el("input",{id:"newCat",placeholder:"New category",maxLength:60});
+  const auto=!canLink?el("p",{className:"meta"},"Automatic saving to a file works when you open the downloaded home-upkeep.html in Chrome or Edge on a computer."):
+    linkState==="on"?[el("p",{},"Every change is written to "+handle.name+"."),btn("Turn off auto-save",unlink)]:
+    linkState==="paused"?[el("p",{},"Your browser needs permission again to write "+handle.name+"."),el("div",{className:"row"},btn("Reconnect file",reconnect,"pri"),btn("Forget file",unlink))]:
+    [el("p",{},"Choose a JSON file and every change is written to it."),el("div",{className:"row"},btn("Create new file",linkNew,"pri"),btn("Use existing file",linkExisting))];
+  return[
+    el("div",{className:"panel"},el("h3",{},"Your JSON file"),
+      el("p",{},"Changes are saved in this browser. The JSON file holds your tasks, history, notes and settings. "+(s.lastBackup?"Last downloaded "+nice(s.lastBackup)+".":"Not downloaded yet.")),
+      el("div",{className:"row"},btn("Download JSON",download,"pri"),btn("Import JSON",()=>document.getElementById("importFile").click()),btn("Copy JSON",copyJson))),
+    el("div",{className:"panel"},el("h3",{},"Auto-save to a file"),auto),
+    el("div",{className:"panel fields"},el("h3",{},"Settings"),
+      field("Count a task as due soon within",numSel("soonDays","soonDays",[7,14,30,60],"days")),
+      field("Look ahead shows",numSel("months","months",[6,12,24,36],"months"))),
+    el("div",{className:"panel"},el("h3",{},"Categories"),
+      el("ul",{className:"list",style:"margin:10px 0"},state.categories.map(c=>{const used=state.tasks.filter(t=>t.category===c).length;
+        return el("li",{className:"row"},el("span",{style:"flex:1;min-width:0"},c+" ("+used+")"),
+          btn("Rename",()=>{const i=el("input",{id:"ren",value:c,maxLength:60});
+            openDialog("Rename category",[field("Name",i)],[["Rename",()=>{const v=i.value.trim();if(!v||(v!==c&&state.categories.includes(v))){toast("Use a new, non-empty name");return false}
+              state.categories[state.categories.indexOf(c)]=v;[...state.tasks,...state.history].forEach(x=>{if(x.category===c)x.category=v});if(catFilter===c)catFilter=v;save()},"pri"]])}),
+          btn("Delete",()=>{state.categories=state.categories.filter(x=>x!==c);if(catFilter===c)catFilter="";save()},"danger",{disabled:used>0,title:used?"Move or remove its tasks first":""}))})),
+      el("div",{className:"row"},newCat,btn("Add category",()=>{const v=newCat.value.trim();if(!v||state.categories.includes(v)){toast("Use a new, non-empty name");return}state.categories.push(v);save()}))),
+    el("div",{className:"panel"},el("h3",{},"Start over"),el("p",{},"Erases tasks and history in this browser and restores the starter list."),
+      btn("Erase everything",()=>openDialog("Erase all tasks and history?",[el("p",{},"Download your JSON first if you might want it back. Auto-save will be turned off so your file is left as it is.")],
+        [["Erase",()=>{unlink();state=fresh();save()},"danger"]]),"danger"))]}
+};
+function render(){
+  const v=current();
+  document.getElementById("nav").replaceChildren(...VIEWS.map(([id,l])=>el("a",{href:"#"+id,"aria-current":id===v?"page":null},l)));
+  document.getElementById("view").replaceChildren(...[views[v]()].flat(2).filter(Boolean))}
+
+state=load();persist();render();
+window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
+window.addEventListener("storage",e=>{if(e.key===KEY&&e.newValue){try{state=clean(JSON.parse(e.newValue));dlg.close();render()}catch(_){}}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!dlg.open)render()});
+if(canLink)idb("readonly",s=>s.get("file")).then(async h=>{if(!h)return;handle=h;linkState=await h.queryPermission({mode:"readwrite"})==="granted"?"on":"paused";render()}).catch(()=>{});
+</script>
+</body></html>
