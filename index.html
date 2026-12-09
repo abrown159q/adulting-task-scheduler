@@ -1,11 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style></head><body>
 <title>Home Upkeep</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Fredoka:wght@500;700&family=Public+Sans:wght@400;500;700&display=swap">
 <style>
 /* Layout: one column; tab bar; task rows led by a punched date tag, like a service tag */
 :root{--bg:#eef2f1;--card:#fff;--fg:#162624;--mute:#566966;--line:#cfdad8;--accent:#0b6e68;--on:#fff;--late:#b3261e;--soon:#8a5a00;--ok:#2c6e35;--tag:#e1ebe9;
---disp:"Bricolage Grotesque",system-ui,sans-serif;--body:"Public Sans",system-ui,sans-serif}
+--disp:"Bricolage Grotesque",system-ui,sans-serif;--body:"Public Sans",system-ui,sans-serif;
+--ink:var(--line);--shc:transparent;--pop:var(--accent);--pop2:var(--accent);--dot:var(--line);--cl:85%;--cd:40%}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1716;--card:#172221;--fg:#e4eeec;--mute:#94a9a5;--line:#2b3b39;--accent:#52c3ba;--on:#06201e;--late:#ff8a80;--soon:#e8b85a;--ok:#85cd8d;--tag:#213230;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0f1716;--card:#172221;--fg:#e4eeec;--mute:#94a9a5;--line:#2b3b39;--accent:#52c3ba;--on:#06201e;--late:#ff8a80;--soon:#e8b85a;--ok:#85cd8d;--tag:#213230;color-scheme:dark}
 *{box-sizing:border-box}
@@ -63,6 +64,55 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .chip.done{background:transparent;color:var(--ok);text-decoration:line-through}
 @media (max-width:560px){.day{min-height:48px}.day .chip{height:6px;padding:0;font-size:0;pointer-events:none}.day .chip.done{background:var(--ok)}.day .chip.proj{border-style:solid}}
 button.item{width:100%;text-align:left;font-weight:400}
+/* game */
+.lvl{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.lvl .badge{flex:0 0 60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on);font:800 26px var(--disp)}
+.lvl .grow{flex:1;min-width:180px}
+.meter{height:14px;border-radius:99px;background:var(--tag);overflow:hidden;border:1px solid var(--line);margin:6px 0 2px}
+.meter i{display:block;height:100%;width:var(--w);background:var(--accent);border-radius:99px}
+@media (prefers-reduced-motion:no-preference){.meter i{transition:width .6s}.pop{animation:pop .5s ease-out}}
+@keyframes pop{from{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}to{transform:scale(1);opacity:1}}
+.pts{display:inline-block;font-weight:700;font-size:12px;padding:0 8px;border-radius:99px;background:var(--tag);color:var(--fg);font-variant-numeric:tabular-nums}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;list-style:none;padding:0;margin:0}
+.bdg{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.bdg.off{opacity:.6}
+.medal{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on);font-size:17px}
+.bdg.off .medal{background:var(--line);color:var(--mute)}
+.ptable{border-collapse:collapse;width:100%}.ptable td{padding:5px 0;border-top:1px solid var(--line)}.ptable td+td{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+/* colorful look */
+:root[data-fun]{--bg:#f1ebff;--card:#fff;--fg:#241a44;--mute:#5b507f;--line:#d3c6f5;--accent:#6a38f0;--on:#fff;--late:#d81f4a;--soon:#a85a00;--ok:#0f8a52;--tag:#e6dcff;--ink:#241a44;--shc:#241a44;--pop:#ff3f8e;--pop2:#ffc82e;--dot:#d9ccff;--cl:84%;--cd:38%;--disp:"Fredoka","Bricolage Grotesque",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root[data-fun]:not([data-theme="light"]){--bg:#150e2b;--card:#231a46;--fg:#f3edff;--mute:#b9addc;--line:#3d3170;--accent:#a68bff;--on:#150e2b;--late:#ff7a95;--soon:#ffc65c;--ok:#6fdc9f;--tag:#33275f;--ink:#a68bff;--shc:#07030f;--pop:#ff6fae;--pop2:#ffd34d;--dot:#241a47;--cl:30%;--cd:68%;color-scheme:dark}}
+:root[data-fun][data-theme="dark"]{--bg:#150e2b;--card:#231a46;--fg:#f3edff;--mute:#b9addc;--line:#3d3170;--accent:#a68bff;--on:#150e2b;--late:#ff7a95;--soon:#ffc65c;--ok:#6fdc9f;--tag:#33275f;--ink:#a68bff;--shc:#07030f;--pop:#ff6fae;--pop2:#ffd34d;--dot:#241a47;--cl:30%;--cd:68%;color-scheme:dark}
+:root[data-fun] body{background-image:radial-gradient(var(--dot) 2px,transparent 2.5px);background-size:24px 24px}
+:root[data-fun] h1{font-weight:700;font-size:34px;text-decoration:underline wavy var(--pop) 3px;text-underline-offset:7px;text-decoration-skip-ink:none}
+:root[data-fun] nav{border-bottom:0;gap:8px}
+:root[data-fun] nav a{border:2px solid var(--ink);border-radius:999px;background:var(--card);margin:0;padding:5px 13px;color:var(--fg)}
+:root[data-fun] nav a[aria-current]{background:var(--accent);color:var(--on);box-shadow:0 3px 0 var(--shc)}
+:root[data-fun] button{border:2px solid var(--ink);border-radius:999px;box-shadow:0 3px 0 var(--shc);font-weight:700}
+:root[data-fun] button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--shc)}
+:root[data-fun] button.pri{background:var(--accent);color:var(--on)}
+:root[data-fun] .item,:root[data-fun] .panel{border:2px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--shc)}
+:root[data-fun] dialog{border:2px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--shc)}
+:root[data-fun] input,:root[data-fun] select,:root[data-fun] textarea{border:2px solid var(--ink);border-radius:10px}
+:root[data-fun] .tag{background:hsl(var(--h,170) 90% var(--cl));border:2px solid var(--ink);border-radius:8px 8px 14px 14px;transform:rotate(-3deg)}
+:root[data-fun] .late .tag{background:var(--late);color:var(--card)}
+:root[data-fun] .stats b{color:var(--accent)}
+:root[data-fun] .cal{background:var(--ink);border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+:root[data-fun] .dow{background:var(--accent);color:var(--on);font-weight:700}
+:root[data-fun] .day.sel{box-shadow:inset 0 0 0 3px var(--pop)}
+:root[data-fun] .num{border:0;box-shadow:none;border-radius:10px;font-weight:700}
+:root[data-fun] .chip{border-width:1px;border-radius:5px;box-shadow:none;font-weight:600}
+:root[data-fun] .chip:not(.late):not(.done):not(.proj){background:hsl(var(--h,170) 90% var(--cl))}
+:root[data-fun] .chip.proj{background:transparent;border:1px dashed hsl(var(--h,170) 60% var(--cd))}
+:root[data-fun] .chip.done{border-color:transparent}
+:root[data-fun] .meter{height:18px;border:2px solid var(--ink);background:var(--card)}
+:root[data-fun] .meter i{background:repeating-linear-gradient(-45deg,var(--accent) 0 10px,var(--pop) 10px 20px)}
+:root[data-fun] .lvl .badge{border:3px solid var(--ink);box-shadow:3px 3px 0 var(--shc);background:var(--pop2);color:#241a44}
+:root[data-fun] .pts{background:var(--pop2);color:#241a44;border:1.5px solid var(--ink)}
+:root[data-fun] .bdg{border:2px solid var(--ink);border-radius:14px}
+:root[data-fun] .medal{background:var(--pop2);color:#241a44;border:2px solid var(--ink)}
+:root[data-fun] .bdg.off .medal{background:var(--line);color:var(--mute)}
+
 </style>
 <div class="wrap">
 <h1>Home Upkeep</h1>
@@ -208,7 +258,7 @@ function fromLib(row,offset){const[id,c,title,rep,tip,url]=row,repeat=libRepeat(
   return{id:uid(),libId:id,title,category:CATS[c],repeat,tip:tip||"",url:url||"",
     due:repeat.type==="annual"?nextAnnual(add(t,-1,"days"),repeat):add(t,7+(offset%21),"days")}}
 function fresh(){return{app:"home-upkeep",version:1,updated:new Date().toISOString(),
-  settings:{soonDays:14,months:12,lastBackup:null},categories:[...CATS],
+  settings:{soonDays:14,months:12,lastBackup:null,fun:false,game:false},categories:[...CATS],
   tasks:STARTER.map((id,i)=>fromLib(LIB.find(r=>r[0]===id),i*2)),history:[]}}
 const str=(v,max=2000)=>typeof v==="string"?v.slice(0,max):"";
 function clean(o){
@@ -222,10 +272,10 @@ function clean(o){
     repeat:rep(t.repeat),tip:str(t.tip),url:str(t.url,500),due:isDate(t.due)?t.due:null,
     moves:Object.fromEntries(Object.entries(t.moves||{}).filter(([k,v])=>/^[1-9]\d{0,3}$/.test(k)&&isDate(v)))}));
   const history=o.history.filter(h=>h&&isDate(h.doneOn)).map(h=>({id:str(h.id)||uid(),taskId:str(h.taskId),title:str(h.title,200),category:str(h.category,60),
-    due:isDate(h.due)?h.due:null,doneOn:h.doneOn,notes:str(h.notes,5000),skipped:!!h.skipped}));
+    due:isDate(h.due)?h.due:null,doneOn:h.doneOn,notes:str(h.notes,5000),skipped:!!h.skipped,...(Number.isInteger(h.points)&&h.points>=0&&h.points<=100000?{points:h.points}:{})}));
   const s=o.settings||{};
   const categories=[...new Set([...(Array.isArray(o.categories)?o.categories:CATS).map(c=>str(c,60)),...tasks.map(t=>t.category)].filter(Boolean))];
-  return{app:"home-upkeep",version:1,updated:str(o.updated),settings:{soonDays:num(s.soonDays,1,90,14),months:num(s.months,3,36,12),lastBackup:isDate(s.lastBackup)?s.lastBackup:null},categories,tasks,history}}
+  return{app:"home-upkeep",version:1,updated:str(o.updated),settings:{soonDays:num(s.soonDays,1,90,14),months:num(s.months,3,36,12),lastBackup:isDate(s.lastBackup)?s.lastBackup:null,fun:s.fun===true,game:s.game===true},categories,tasks,history}}
 
 let state, storageOK=true;
 function warn(m){const w=document.getElementById("warn");w.textContent=m;w.hidden=false}
@@ -283,6 +333,54 @@ document.getElementById("importFile").addEventListener("change",async e=>{
       [["Replace",()=>{state=data;save();toast("Imported")},"pri"]])}
   catch(err){toast(err.message.startsWith("That")?err.message:"That file isn't valid JSON.")}});
 
+/* ---------- game: points, levels, badges ---------- */
+const TIERS=[[10,5,"Weekly"],[45,10,"Monthly"],[110,20,"Every 2 to 3 months"],[200,35,"Every 4 to 6 months"],[400,60,"Yearly"],[800,100,"Every 2 years"],[1e9,150,"Every 3 years or more"]];
+const ONCE_PTS=40, TITLES=["Newcomer","Tidy Tenant","Fixer-Upper","Handy Helper","Home Hero","Property Pro","Maintenance Master","House Legend"];
+const HUES=[12,38,55,95,150,175,200,225,265,300,335];
+function hue(c){const i=CATS.indexOf(c);if(i>=0)return HUES[i%HUES.length];let h=0;for(const ch of c)h=(h*31+ch.charCodeAt(0))>>>0;return HUES[h%HUES.length]}
+const intervalDays=r=>r.type==="annual"?365:r.type==="once"?0:Math.round(r.n*({days:1,weeks:7,months:30.4,years:365}[r.unit]));
+const basePoints=r=>{if(r.type==="once")return ONCE_PTS;const d=intervalDays(r);return TIERS.find(t=>d<=t[0])[1]};
+const pointsFor=(r,onTime)=>{const b=basePoints(r);return b+(onTime?Math.round(b*.2):0)};
+const taskPoints=t=>pointsFor(t.repeat,t.due>=today());
+const wasOnTime=h=>!h.due||h.doneOn<=h.due;
+function entryPoints(h){if(h.skipped)return 0;if(Number.isInteger(h.points))return h.points;
+  const t=state.tasks.find(x=>x.id===h.taskId);return pointsFor(t?t.repeat:{type:"interval",n:1,unit:"months"},wasOnTime(h))}
+const totalPoints=()=>state.history.reduce((s,h)=>s+entryPoints(h),0);
+const levelStart=L=>25*L*(L-1);
+function levelInfo(p){let L=1;while(levelStart(L+1)<=p)L++;const a=levelStart(L),b=levelStart(L+1);
+  return{level:L,title:TITLES[Math.min(L,TITLES.length)-1],into:p-a,span:b-a,next:b-p,pct:Math.round((p-a)/(b-a)*100)}}
+function streaks(){const rows=state.history.filter(h=>!h.skipped).slice().sort((a,b)=>a.doneOn.localeCompare(b.doneOn));
+  let cur=0,best=0;for(const h of rows){cur=wasOnTime(h)?cur+1:0;best=Math.max(best,cur)}return{cur,best}}
+const libOf=h=>{const r=LIB.find(r=>r[2]===h.title);return r&&r[0]};
+const BADGES=[
+["First step","Finish your first task",s=>s.n>=1],
+["Getting handy","Finish 10 tasks",s=>s.n>=10],
+["Home hero","Finish 50 tasks",s=>s.n>=50],
+["Centurion","Finish 100 tasks",s=>s.n>=100],
+["Rare find","Finish a task worth 60 points or more",s=>s.max>=60],
+["Credit watcher","Check all three credit reports",s=>["cr-equifax","cr-experian","cr-transunion"].every(id=>s.libs.has(id))],
+["Safety first","Finish 5 tasks in Safety",s=>s.safety>=5],
+["On a roll","Finish 5 tasks in a row by their deadlines",s=>s.best>=5],
+["500 club","Earn 500 points",s=>s.pts>=500]];
+function badgeStats(){const done=state.history.filter(h=>!h.skipped);
+  return{n:done.length,max:Math.max(0,...done.map(entryPoints)),libs:new Set(done.map(libOf).filter(Boolean)),
+    safety:done.filter(h=>h.category==="Safety").length,best:streaks().best,pts:totalPoints()}}
+function levelCard(compact){const p=totalPoints(),L=levelInfo(p);
+  return el("div",{className:"panel lvl"},el("div",{className:"badge","aria-hidden":"true"},String(L.level)),
+    el("div",{className:"grow"},el("h3",{},"Level "+L.level+": "+L.title),
+      el("div",{className:"meter",role:"progressbar","aria-valuemin":0,"aria-valuemax":L.span,"aria-valuenow":L.into,"aria-label":"Progress to level "+(L.level+1)},el("i",{style:"--w:"+L.pct+"%"})),
+      el("div",{className:"meta"},p+" points · "+L.next+" to level "+(L.level+1)+" ",compact?el("a",{href:"#quest"},"Badges and stats"):null)))}
+function levelUp(level){const L=levelInfo(levelStart(level));
+  openDialog("Level up!",[el("div",{className:"lvl"},el("div",{className:"badge pop","aria-hidden":"true"},String(level)),
+    el("div",{},el("h3",{},"Level "+level+": "+L.title),el("p",{className:"meta"},"Next level at "+levelStart(level+1)+" points.")))],[])}
+function lookPanel(){const s=state.settings;
+  const tog=(id,key,label,hint)=>el("label",{className:"row",style:"flex-wrap:nowrap;align-items:flex-start;cursor:pointer;margin-top:10px"},
+    el("input",{type:"checkbox",id,checked:s[key],style:"margin-top:4px;accent-color:var(--accent)",onchange:e=>{s[key]=e.target.checked;save();const x=document.getElementById(id);if(x)x.focus()}}),
+    el("span",{className:"main"},label,el("span",{className:"meta",style:"display:block"},hint)));
+  return el("div",{className:"panel"},el("h3",{},"Look and feel"),
+    tog("opt-fun","fun","Colorful, playful look","Bright colors, round shapes, and a color for each category."),
+    tog("opt-game","game","Game mode","Earn points for finished tasks. Rarer tasks pay more. Adds a Progress tab with levels and badges."))}
+
 /* ---------- DOM helpers ---------- */
 function el(tag,props={},...kids){const n=document.createElement(tag);
   for(const[k,v]of Object.entries(props)){if(v===undefined||v===null||v===false)continue;
@@ -303,12 +401,22 @@ function openDialog(title,body,actions){
 function finish(t,skipped){
   const when=el("input",{type:"date",id:"f-done",value:today(),max:today()});
   const notes=el("textarea",{id:"f-notes",placeholder:skipped?"Why skip it?":"Filter size, cost, who did it, what you noticed"});
-  openDialog((skipped?"Skip: ":"Done: ")+t.title,[field(skipped?"Skipped on":"Completed on",when),field("Notes",notes)],
+  const worth=!skipped&&state.settings.game?el("p",{className:"meta"},"Worth "+basePoints(t.repeat)+" points, or "+pointsFor(t.repeat,true)+" if done by the deadline."):null;
+  openDialog((skipped?"Skip: ":"Done: ")+t.title,[worth,field(skipped?"Skipped on":"Completed on",when),field("Notes",notes)],
     [[skipped?"Skip this one":"Mark done",()=>{
       if(!isDate(when.value)||when.value>today()){toast("Pick a date that is today or earlier");return false}
-      state.history.push({id:uid(),taskId:t.id,title:t.title,category:t.category,due:t.due,doneOn:when.value,notes:notes.value.trim(),skipped});
+      const before=levelInfo(totalPoints()).level;
+      let pts=0,note="";
+      if(!skipped){
+        const prev=state.history.filter(h=>h.taskId===t.id&&!h.skipped).map(h=>h.doneOn).sort().pop();
+        if(prev&&Math.abs(diff(prev,when.value))<Math.max(3,Math.round(intervalDays(t.repeat)/3)))note="No points this time, since you did this recently. ";
+        else pts=pointsFor(t.repeat,!t.due||when.value<=t.due)}
+      state.history.push({id:uid(),taskId:t.id,title:t.title,category:t.category,due:t.due,doneOn:when.value,notes:notes.value.trim(),skipped,points:pts});
       advance(t,when.value);
-      save();toast(t.due?"Saved. Next due "+nice(t.due):"Saved to history")},"pri"]])}
+      const after=levelInfo(totalPoints()).level,g=state.settings.game;
+      save();
+      toast((g?(pts?"+"+pts+" points! ":"")+note:"Saved. ")+(t.due?"Next due "+nice(t.due):"Saved to history"));
+      if(g&&after>before)setTimeout(()=>levelUp(after),50)},"pri"]])}
 function editTask(t){
   const isNew=!t;
   t=t||{id:uid(),libId:"",title:"",category:state.categories[0]||"Other",repeat:{type:"interval",n:3,unit:"months"},due:today(),tip:"",url:""};
@@ -384,11 +492,11 @@ function calendar(){
   const cells=Math.ceil((first.getDay()+new Date(first.getFullYear(),first.getMonth()+1,0).getDate())/7)*7;
   const end=add(start,cells,"days"),by={};
   const put=(d,x)=>{if(d>=start&&d<end)(by[d]=by[d]||[]).push(x)};
-  for(const t of tasks)for(const o of occurrences(t,end))put(o.date,{title:t.title,cls:o.date<t0?"late":o.i?"proj":"",note:o.date<t0?"Overdue":o.i?"Future repeat":"Next deadline",open:()=>openItem(o)});
-  for(const h of done)put(h.doneOn,{title:h.title,cls:"done",note:"Done",open:()=>editEntry(h)});
+  for(const t of tasks)for(const o of occurrences(t,end))put(o.date,{title:t.title,cat:t.category,cls:o.date<t0?"late":o.i?"proj":"",note:o.date<t0?"Overdue":o.i?"Future repeat":"Next deadline",open:()=>openItem(o)});
+  for(const h of done)put(h.doneOn,{title:h.title,cat:h.category,cls:"done",note:"Done",open:()=>editEntry(h)});
   if(!calDay||calDay.slice(0,7)!==calMonth)calDay=t0.slice(0,7)===calMonth?t0:Object.keys(by).filter(d=>d.startsWith(calMonth)).sort()[0]||calMonth+"-01";
   const go=n=>{calMonth=add(calMonth+"-01",n,"months").slice(0,7);render()};
-  const chip=x=>el("button",{type:"button",className:"chip "+x.cls,title:x.title+" ("+x.note+")",onclick:e=>{e.stopPropagation();x.open()}},x.title);
+  const chip=x=>el("button",{type:"button",className:"chip "+x.cls,style:"--h:"+hue(x.cat),title:x.title+" ("+x.note+")",onclick:e=>{e.stopPropagation();x.open()}},x.title);
   const grid=el("div",{className:"cal"},["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>el("div",{className:"dow"},d)));
   for(let k=0;k<cells;k++){const d=add(start,k,"days"),items=by[d]||[];
     grid.append(el("div",{className:"day"+(d.startsWith(calMonth)?"":" out")+(d===t0?" today":"")+(d===calDay?" sel":""),onclick:()=>{calDay=d;calMonth=d.slice(0,7);render()}},
@@ -408,8 +516,9 @@ function calendar(){
 /* ---------- views ---------- */
 let catFilter="", query="", picked=new Set(), calMonth="", calDay="", aheadMode="calendar";
 try{if(localStorage.getItem(KEY+".ahead")==="list")aheadMode="list"}catch(e){}
-const VIEWS=[["todo","To do"],["ahead","Look ahead"],["history","History"],["library","Task library"],["data","Options & data"]];
-const current=()=>VIEWS.some(v=>v[0]===location.hash.slice(1))?location.hash.slice(1):"todo";
+const ALL_VIEWS=[["todo","To do"],["ahead","Look ahead"],["history","History"],["quest","Progress"],["library","Task library"],["data","Options & data"]];
+const viewList=()=>ALL_VIEWS.filter(v=>v[0]!=="quest"||state.settings.game);
+const current=()=>viewList().some(v=>v[0]===location.hash.slice(1))?location.hash.slice(1):"todo";
 const catSelect=()=>select("catFilter",[["","All categories"],...state.categories.map(c=>[c,c])],catFilter,e=>{catFilter=e.target.value;render()});
 const inCat=x=>!catFilter||x.category===catFilter;
 const tagEl=s=>{const d=parse(s);return el("div",{className:"tag","aria-hidden":"true"},el("small",{},MONTHS[d.getMonth()]),el("b",{},String(d.getDate())),el("small",{},String(d.getFullYear())))};
@@ -419,9 +528,9 @@ function taskRow(t){
   const d=diff(today(),t.due),cls=d<0?"late":d<=state.settings.soonDays?"soon":"";
   const when=d<0?(-d)+(d===-1?" day":" days")+" overdue":d===0?"Due today":d===1?"Due tomorrow":d<=60?"Due in "+d+" days":"Due "+nice(t.due);
   const last=state.history.filter(h=>h.taskId===t.id&&!h.skipped).map(h=>h.doneOn).sort().pop();
-  return el("li",{className:"item "+cls},tagEl(t.due),el("div",{className:"main"},
+  return el("li",{className:"item "+cls,style:"--h:"+hue(t.category)},tagEl(t.due),el("div",{className:"main"},
     el("h3",{},t.title),
-    el("div",{className:"meta"},el("span",{className:"when"},when)," · not done · "+t.category+" · "+repeatText(t.repeat)+(last?" · last done "+nice(last):"")),
+    el("div",{className:"meta"},el("span",{className:"when"},when)," · not done · "+t.category+" · "+repeatText(t.repeat)+(last?" · last done "+nice(last):""),state.settings.game?el("span",{className:"pts",style:"margin-left:8px"},"+"+taskPoints(t)+" pts"):null),
     (t.tip||t.url)?el("details",{},el("summary",{},"How to"),el("div",{},t.tip),link(t.url)):null,
     el("div",{className:"row act"},btn("Mark done",()=>finish(t,false),"pri"),btn("Skip",()=>finish(t,true)),btn("Edit",()=>editTask(t)))))}
 
@@ -430,7 +539,7 @@ todo(){
   const open=state.tasks.filter(t=>t.due).sort((a,b)=>a.due.localeCompare(b.due)),t0=today(),soon=state.settings.soonDays;
   const groups=[["Overdue",d=>d<0],["Due in the next "+soon+" days",d=>d>=0&&d<=soon],["Coming up (within 90 days)",d=>d>soon&&d<=90],["Later",d=>d>90&&d>soon]];
   const month=t0.slice(0,7);
-  const out=[el("div",{className:"stats"},
+  const out=[state.settings.game?levelCard(true):null,el("div",{className:"stats"},
     [[open.filter(t=>t.due<t0).length,"overdue"],[open.filter(t=>{const d=diff(t0,t.due);return d>=0&&d<=soon}).length,"due soon"],[state.history.filter(h=>!h.skipped&&h.doneOn.startsWith(month)).length,"done this month"]].map(([n,l])=>el("span",{},el("b",{},String(n)),l))),
     el("div",{className:"row"},catSelect(),btn("Add your own task",()=>editTask(null)),el("a",{href:"#library"},"Pick from the library"))];
   for(const[name,test]of groups){const rows=open.filter(t=>inCat(t)&&test(diff(t0,t.due)));
@@ -452,13 +561,35 @@ ahead(){
         el("span",{className:"meta",style:"flex:0 0 52px;font-variant-numeric:tabular-nums"},MONTHS[+o.date.slice(5,7)-1]+" "+Number(o.date.slice(8))),
         el("span",{className:"main"},o.t.title,el("span",{className:"meta",style:"display:block"},o.t.category+(o.date<t0?" · overdue":o.i?" · future repeat":"")))))))]).flat(),
     items.length?null:el("p",{className:"empty"},"Nothing scheduled in this window.")]},
+quest(){
+  const done=state.history.filter(h=>!h.skipped),st=streaks(),bs=badgeStats(),month=today().slice(0,7);
+  const monthPts=state.history.filter(h=>h.doneOn.startsWith(month)).reduce((s,h)=>s+entryPoints(h),0);
+  const prizes=state.tasks.filter(t=>t.due).sort((a,b)=>taskPoints(b)-taskPoints(a)||a.due.localeCompare(b.due)).slice(0,4);
+  const recent=done.slice().sort((a,b)=>b.doneOn.localeCompare(a.doneOn)).slice(0,5);
+  const pill=n=>el("span",{className:"pts",style:"margin-left:8px"},"+"+n+" pts");
+  return[levelCard(false),
+    el("div",{className:"stats"},[[done.length,"tasks done"],[monthPts,"points this month"],[st.cur,"on time in a row"],[st.best,"best run"]].map(([n,l])=>el("span",{},el("b",{},String(n)),l))),
+    el("h2",{},"Biggest prizes waiting"),
+    prizes.length?el("ul",{className:"list"},prizes.map(t=>el("li",{className:"item",style:"--h:"+hue(t.category)},tagEl(t.due),el("div",{className:"main"},
+      el("h3",{},t.title),el("div",{className:"meta"},"Due "+nice(t.due)+" · "+t.category,pill(taskPoints(t))),
+      el("div",{className:"act"},btn("Mark done",()=>finish(t,false),"pri")))))):el("p",{className:"empty"},"Add tasks from the library to see what's up for grabs."),
+    el("h2",{},"Badges"),
+    el("ul",{className:"badges"},BADGES.map(([name,desc,test])=>{const on=test(bs);
+      return el("li",{className:"bdg"+(on?"":" off")},el("span",{className:"medal","aria-hidden":"true"},"★"),
+        el("span",{className:"main"},el("b",{},name),el("span",{className:"meta",style:"display:block"},desc+(on?" · earned":""))))})),
+    el("h2",{},"Recent wins"),
+    recent.length?el("ul",{className:"list"},recent.map(h=>el("li",{className:"item",style:"--h:"+hue(h.category)},tagEl(h.doneOn),el("div",{className:"main"},
+      el("h3",{},h.title),el("div",{className:"meta"},h.category,pill(entryPoints(h))))))):el("p",{className:"empty"},"Finish a task to earn your first points."),
+    el("h2",{},"How points work"),
+    el("div",{className:"panel"},el("table",{className:"ptable"},el("tbody",{},[...TIERS.map(t=>[t[2],t[1]]),["One-time task",ONCE_PTS]].map(([l,n])=>el("tr",{},el("td",{},l),el("td",{},n+" pts"))))),
+      el("p",{className:"meta"},"The less often a task comes around, the more it pays. Finish by the deadline for 20% extra. Logging the same task again soon after gives no points, and skipping earns none."))]},
 history(){
   const q=el("input",{type:"search",id:"q",placeholder:"Search tasks and notes",value:query,oninput:e=>{query=e.target.value;fill()}});
   const ul=el("ul",{className:"list",style:"margin-top:12px"});
   function fill(){
     const rows=state.history.filter(h=>inCat(h)&&(h.title+" "+h.notes).toLowerCase().includes(query.toLowerCase())).sort((a,b)=>b.doneOn.localeCompare(a.doneOn));
-    ul.replaceChildren(...(rows.length?rows.map(h=>el("li",{className:"item"},tagEl(h.doneOn),el("div",{className:"main"},el("h3",{},h.title),
-      el("div",{className:"meta"},(h.skipped?"Skipped":"Done")+" · "+h.category+(h.due?" · was due "+nice(h.due):"")),
+    ul.replaceChildren(...(rows.length?rows.map(h=>el("li",{className:"item",style:"--h:"+hue(h.category)},tagEl(h.doneOn),el("div",{className:"main"},el("h3",{},h.title),
+      el("div",{className:"meta"},(h.skipped?"Skipped":"Done")+" · "+h.category+(h.due?" · was due "+nice(h.due):""),state.settings.game&&!h.skipped?el("span",{className:"pts",style:"margin-left:8px"},"+"+entryPoints(h)+" pts"):null),
       h.notes?el("div",{style:"white-space:pre-wrap"},h.notes):null,el("div",{className:"act"},btn("Edit",()=>editEntry(h)))))):
       [el("li",{className:"empty"},state.history.length?"No entries match.":"Nothing here yet. Tasks you mark done appear here with their date and notes.")]))}
   fill();
@@ -484,7 +615,7 @@ data(){
     linkState==="paused"?[el("p",{},"Your browser needs permission again to write "+handle.name+"."),el("div",{className:"row"},btn("Reconnect file",reconnect,"pri"),btn("Forget file",unlink))]:
     [el("p",{},"Choose a JSON file and every change is written to it."),el("div",{className:"row"},btn("Create new file",linkNew,"pri"),btn("Use existing file",linkExisting))];
   return[
-    el("div",{className:"panel"},el("h3",{},"Your JSON file"),
+    lookPanel(),el("div",{className:"panel"},el("h3",{},"Your JSON file"),
       el("p",{},"Changes are saved in this browser. The JSON file holds your tasks, history, notes and settings. "+(s.lastBackup?"Last downloaded "+nice(s.lastBackup)+".":"Not downloaded yet.")),
       el("div",{className:"row"},btn("Download JSON",download,"pri"),btn("Import JSON",()=>document.getElementById("importFile").click()),btn("Copy JSON",copyJson))),
     el("div",{className:"panel"},el("h3",{},"Auto-save to a file"),auto),
@@ -504,8 +635,9 @@ data(){
         [["Erase",()=>{unlink();state=fresh();save()},"danger"]]),"danger"))]}
 };
 function render(){
+  document.documentElement.toggleAttribute("data-fun",!!state.settings.fun);
   const v=current();
-  document.getElementById("nav").replaceChildren(...VIEWS.map(([id,l])=>el("a",{href:"#"+id,"aria-current":id===v?"page":null},l)));
+  document.getElementById("nav").replaceChildren(...viewList().map(([id,l])=>el("a",{href:"#"+id,"aria-current":id===v?"page":null},id==="quest"?l+" · Lv "+levelInfo(totalPoints()).level:l)));
   document.getElementById("view").replaceChildren(...[views[v]()].flat(2).filter(Boolean))}
 
 state=load();persist();render();
